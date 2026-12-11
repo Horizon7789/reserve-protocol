@@ -1,5 +1,7 @@
 name: RSR Extraction PoC
 
+# Local deterministic test only. No fork RPCs or deployed addresses.
+
 on:
   push:
     branches:

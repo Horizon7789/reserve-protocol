@@ -1,6 +1,6 @@
 name: RSR Extraction PoC
 
-# Local deterministic test only. No fork RPCs or deployed addresses.
+# Local deterministic tests only. No fork RPCs or deployed addresses.
 
 on:
   push:
@@ -15,22 +15,22 @@ concurrency:
 
 jobs:
   poc-test:
-    name: 'Local RSR Extraction PoC'
+    name: 'Branch RSR Extraction PoC'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
-      - uses: actions/setup-node@v3
+      - uses: actions/setup-node@v4
         with:
-          node-version: 18.x
+          node-version: 20.x
           cache: 'yarn'
 
       - name: Install dependencies
         run: yarn install --immutable
 
-      - name: Run local PoC only
+      - name: Run branch PoC
         run: yarn hardhat test test/PoC-RSR-Extraction.test.ts
         env:
           NODE_OPTIONS: '--max-old-space-size=8192'
@@ -40,8 +40,49 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: hardhat-artifacts
+          name: branch-hardhat-artifacts
           path: |
             artifacts/
             cache/
+          retention-days: 3
+
+  pinned-420-poc-test:
+    name: 'Pinned rc-4.2.0 RSR Extraction PoC'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: 'yarn'
+
+      - name: Create clean pinned-source worktree
+        run: |
+          git worktree add ../reserve-rc-4.2.0 3ad40fa2c79482b73e9dbd7f54c66298da6cdb4a
+          mkdir -p ../reserve-rc-4.2.0/contracts/plugins/mocks
+          cp contracts/plugins/mocks/EvilCollateral.sol ../reserve-rc-4.2.0/contracts/plugins/mocks/EvilCollateral.sol
+          cp test/PoC-RSR-Extraction.test.ts ../reserve-rc-4.2.0/test/PoC-RSR-Extraction.test.ts
+
+      - name: Install pinned-source dependencies
+        working-directory: ../reserve-rc-4.2.0
+        run: yarn install --immutable
+
+      - name: Run PoC against exact bounty-pinned source
+        working-directory: ../reserve-rc-4.2.0
+        run: yarn hardhat test test/PoC-RSR-Extraction.test.ts
+        env:
+          NODE_OPTIONS: '--max-old-space-size=8192'
+          PROTO_IMPL: 1
+
+      - name: Upload pinned Hardhat artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pinned-rc-4.2.0-hardhat-artifacts
+          path: |
+            ../reserve-rc-4.2.0/artifacts/
+            ../reserve-rc-4.2.0/cache/
           retention-days: 3

@@ -3,7 +3,7 @@ import { expect } from 'chai'
 import { ethers } from 'hardhat'
 import { forkRpcs } from '#/utils/fork'
 import forkBlockNumber from './integration/fork-block-numbers'
-import { TestIMain, TestIAssetRegistry, TestIBasketHandler, TestIStRSR, ERC20Mock } from '../typechain'
+import { TestIMain, TestIBasketHandler, TestIStRSR, ERC20Mock } from '../typechain'
 import { ZERO_ADDRESS } from '../common/constants'
 
 // eUSD's existing Ethereum production deployment. These are proxy addresses,
@@ -17,7 +17,7 @@ const OWNER_ROLE = ethers.utils.formatBytes32String('OWNER')
 
 describe('[PRODUCTION FORK] eUSD RSR extraction reachability assessment', () => {
   let main: TestIMain
-  let assetRegistry: TestIAssetRegistry
+  let assetRegistry: any
   let basketHandler: TestIBasketHandler
   let stRSR: TestIStRSR
   let rsr: ERC20Mock
@@ -32,9 +32,7 @@ describe('[PRODUCTION FORK] eUSD RSR extraction reachability assessment', () => 
     expect((await main.stRSR()).toLowerCase()).to.equal(EUSD_STRSR.toLowerCase())
     expect((await main.rsr()).toLowerCase()).to.equal(RSR.toLowerCase())
 
-    assetRegistry = <TestIAssetRegistry>(
-      await ethers.getContractAt('TestIAssetRegistry', await main.assetRegistry())
-    )
+    assetRegistry = await ethers.getContractAt('IAssetRegistry', await main.assetRegistry())
     basketHandler = <TestIBasketHandler>(
       await ethers.getContractAt('TestIBasketHandler', await main.basketHandler())
     )

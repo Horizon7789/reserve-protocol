@@ -233,6 +233,12 @@ describe('[FORK] PoC: malicious RToken owner extracts staker RSR on mainnet fork
     await rsr.connect(staker).approve(stRSR.address, STAKE_AMOUNT)
     await stRSR.connect(staker).stake(STAKE_AMOUNT)
 
+    // The issuance throttle starts with zero cached availability and refills
+    // linearly at amtRate/hour. Wait a full hour so this initial 1,000,000
+    // RTKN issuance is within the configured 1,000,000 RTKN hourly cap.
+    await ethers.provider.send('evm_increaseTime', [3601])
+    await ethers.provider.send('evm_mine', [])
+
     await goodToken.connect(owner).mint(owner.address, ISSUE_AMOUNT)
     await goodToken.connect(owner).approve(rToken.address, ISSUE_AMOUNT)
     await rToken.connect(owner).issue(ISSUE_AMOUNT)

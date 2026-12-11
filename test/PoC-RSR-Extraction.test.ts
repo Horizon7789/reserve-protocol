@@ -119,7 +119,7 @@ describeP1('PoC: malicious RToken owner extracts staker RSR #slow', () => {
     await basketHandler
       .connect(owner)
       .setPrimeBasket([goodToken.address], [fp('1')])
-    await basketHandler.connect(owner).refreshBasket()
+    await basketHandler.connect(owner)['refreshBasket()']()
 
     // === Step 2: attacker builds the worthless backup collateral in advance ===
     evilToken = <ERC20Mock>await ERC20Factory.deploy('Evil Backup Token', 'EVIL')
@@ -178,7 +178,7 @@ describeP1('PoC: malicious RToken owner extracts staker RSR #slow', () => {
     expect(await evilColl.status()).to.equal(CollateralStatus.SOUND) // unchanged -- no honesty check exists
 
     // Basket switches away from the defaulted collateral to the backup
-    await basketHandler.refreshBasket()
+    await basketHandler['refreshBasket()']()
 
     // basketHandler.isReady() requires status()==SOUND *and* `warmupPeriod`
     // elapsed since lastStatusTimestamp -- which only updates when

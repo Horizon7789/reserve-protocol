@@ -206,7 +206,7 @@ describe('[FORK] PoC: malicious RToken owner extracts staker RSR on mainnet fork
     )
     await assetRegistry.connect(owner).register(goodColl.address)
     await basketHandler.connect(owner).setPrimeBasket([goodToken.address], [fp('1')])
-    await basketHandler.connect(owner).refreshBasket()
+    await basketHandler.connect(owner)['refreshBasket()']()
 
     evilToken = <ERC20Mock>await ERC20Factory.deploy('Evil Backup Token', 'EVIL')
     evilColl = <EvilCollateral>(
@@ -243,7 +243,7 @@ describe('[FORK] PoC: malicious RToken owner extracts staker RSR on mainnet fork
 
     await evilColl.setPrice(fp('1000'), fp('1000'))
 
-    await basketHandler.refreshBasket()
+    await basketHandler['refreshBasket()']()
     await assetRegistry.refresh()
     await ethers.provider.send('evm_increaseTime', [61])
     await ethers.provider.send('evm_mine', [])
